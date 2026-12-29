@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Choose Meta account{% endblock %}
+{% block content %}
+<h1>Choose a {{ platform|title }} account</h1>
+<p>Select the Page/account to use for publishing.</p>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<form method="post">
+  {% csrf_token %}
+  {% for page in pages %}
+    <label>
+      <input type="radio" name="page_id" value="{{ page.id }}" required>
+      {% if platform == "instagram" %}{{ page.instagram_name|default:page.name }} (Page: {{ page.name }}){% else %}{{ page.name }}{% endif %}
+    </label>
+  {% endfor %}
+  <button type="submit">Use selected account</button>
+</form>
+{% endblock %}

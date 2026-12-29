@@ -1,0 +1,10 @@
+.env
+client_secret*.json
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+db.sqlite3
+media/
+staticfiles/
+.pytest_cache/

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Connected accounts{% endblock %}
+{% block content %}
+<h1>Connected accounts</h1>
+<p>Connect opens the platform's official sign-in page in a new tab. The app stores encrypted OAuth tokens so you do not need to sign in again for every upload. If the provider page does not open, configure that platform's app credentials in <code>.env</code> first.</p>
+{% for platform in platforms %}
+  <section class="card post">
+    <h2>{{ platform.label }}</h2>
+    {% if platform.account %}
+      <p><span class="succeeded">Connected</span>{% if platform.account.account_name %} as {{ platform.account.account_name }}{% endif %}</p>
+      <dl class="account-details">
+        {% if platform.account.account_name %}
+          <dt>Profile</dt>
+          <dd>{% if platform.profile_url %}<a href="{{ platform.profile_url }}" target="_blank" rel="noopener">{{ platform.account.account_name }}</a>{% else %}{{ platform.account.account_name }}{% endif %}</dd>
+        {% endif %}
+        {% if platform.account.account_id %}
+          <dt>Account ID</dt>
+          <dd><code>{{ platform.account.account_id }}</code></dd>
+        {% endif %}
+        <dt>Connected</dt>
+        <dd>{{ platform.account.connected_at|date:"M j, Y" }}</dd>
+      </dl>
+      {% if platform.oauth_ready %}
+        <p><a class="button-link" href="{% url 'publisher:connect' platform.key %}" target="_blank" rel="noopener">Reconnect</a></p>
+      {% endif %}
+      <form method="post" action="{% url 'publisher:disconnect' platform.key %}">
+        {% csrf_token %}
+        <button type="submit">Disconnect</button>
+      </form>
+    {% elif platform.oauth_ready %}
+      <p>Not connected</p>
+      <a class="button-link" href="{% url 'publisher:connect' platform.key %}" target="_blank" rel="noopener">Connect {{ platform.label }}</a>
+      <p class="setup-notice">In the developer console, register this exact callback URL: <code>{{ platform.callback_url }}</code></p>
+    {% else %}
+      <p>Not connected yet.</p>
+      <p class="setup-notice"><strong>Setup required:</strong> add <code>{{ platform.required_settings }}</code> to <code>.env</code> and restart the app to enable login.</p>
+      <p class="helptext">Callback URL to register: <code>{{ platform.callback_url }}</code></p>
+    {% endif %}
+  </section>
+{% endfor %}
+{% endblock %}

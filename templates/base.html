@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Social Publisher{% endblock %}</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #172033;
+      background: #f4f6fb;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --blue: #5148e5;
+      --blue-dark: #4038c9;
+      --muted: #69758b;
+      --border: #e5e9f2;
+      --surface: #fff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 28px 20px 48px;
+      background:
+        radial-gradient(ellipse at 8% 0%, rgba(119, 108, 255, .12), transparent 34rem),
+        radial-gradient(ellipse at 100% 20%, rgba(69, 190, 173, .1), transparent 30rem),
+        #f5f7fb;
+    }
+    a { color: #4a43d4; text-decoration: none; }
+    a:hover { color: #3028b4; text-decoration: underline; }
+    .site-header {
+      max-width: 1040px;
+      margin: 0 auto 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 10px; color: #172033; font-size: 19px; font-weight: 800; letter-spacing: -.5px; }
+    .brand:hover { color: #172033; text-decoration: none; }
+    .brand-mark { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 12px; color: white; background: linear-gradient(140deg, #766cff, #4b42dc); box-shadow: 0 7px 16px rgba(79, 70, 229, .24); }
+    .brand-mark svg { width: 22px; height: 22px; }
+    .main-nav { display: flex; align-items: center; gap: 6px; padding: 5px; border: 1px solid rgba(226, 230, 240, .9); border-radius: 14px; background: rgba(255,255,255,.82); box-shadow: 0 5px 18px rgba(33, 43, 74, .04); }
+    .nav-link { display: inline-flex; align-items: center; gap: 8px; padding: 9px 13px; border-radius: 10px; color: #5b667b; font-size: 14px; font-weight: 650; transition: background .18s ease, color .18s ease, transform .18s ease; }
+    .nav-link svg { width: 17px; height: 17px; }
+    .nav-link:hover { color: #3931c3; background: #f0efff; text-decoration: none; transform: translateY(-1px); }
+    .page-content { max-width: 1040px; margin: 0 auto; }
+    main {
+      padding: clamp(22px, 4vw, 42px);
+      border: 1px solid rgba(226, 230, 240, .95);
+      border-radius: 22px;
+      background: rgba(255,255,255,.94);
+      box-shadow: 0 18px 50px rgba(37, 48, 82, .07);
+    }
+    h1 { margin: 0 0 10px; font-size: clamp(28px, 4vw, 38px); line-height: 1.15; letter-spacing: -1.2px; }
+    h2 { letter-spacing: -.35px; }
+    p { line-height: 1.65; }
+    .intro { max-width: 700px; margin: 0 0 28px; color: var(--muted); font-size: 16px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 12px; color: #5148d8; font-size: 12px; font-weight: 800; letter-spacing: 1.3px; text-transform: uppercase; }
+    .eyebrow svg { width: 16px; height: 16px; }
+    .card { padding: 21px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); box-shadow: 0 7px 22px rgba(35, 46, 77, .035); }
+    .post { margin: 16px 0; transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }
+    .post:hover { transform: translateY(-2px); border-color: #d7d9fa; box-shadow: 0 12px 28px rgba(45, 54, 95, .08); }
+    fieldset { min-width: 0; padding: 0; border: 0; }
+    .platform-selection { margin: 25px 0 27px; }
+    .platform-selection legend { margin-bottom: 4px; font-size: 17px; font-weight: 800; }
+    .platform-selection > .helptext { display: block; margin: 0 0 12px; }
+    .form-section { margin: 20px 0; }
+    label { display: block; margin: 18px 0 8px; font-size: 14px; font-weight: 700; }
+    input[type=file], input[type=text], textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #d9deea;
+      border-radius: 11px;
+      outline: none;
+      background: #fbfcff;
+      color: #172033;
+      font: inherit;
+      transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+    input[type=file]:focus, input[type=text]:focus, textarea:focus { border-color: #837bfa; background: white; box-shadow: 0 0 0 4px rgba(99, 91, 230, .12); }
+    input[type=file] { padding: 9px; }
+    input[type=file]::file-selector-button { margin-right: 12px; padding: 9px 13px; border: 0; border-radius: 8px; background: #efefff; color: #4940cc; font: inherit; font-weight: 700; cursor: pointer; }
+    textarea { min-height: 135px; resize: vertical; }
+    input[type=checkbox] { accent-color: var(--blue); }
+    button, .button-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      margin-top: 15px;
+      padding: 12px 18px;
+      border: 0;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #655cf0, #4b42d4);
+      color: white;
+      font: inherit;
+      font-weight: 750;
+      box-shadow: 0 8px 18px rgba(79, 70, 229, .22);
+      cursor: pointer;
+      transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+    }
+    button svg { width: 19px; height: 19px; }
+    button:hover, .button-link:hover { transform: translateY(-2px); filter: brightness(1.04); box-shadow: 0 12px 22px rgba(79, 70, 229, .28); color: white; text-decoration: none; }
+    button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid rgba(99, 91, 230, .38); outline-offset: 3px; }
+    .platform-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 9px; }
+    .platform-card {
+      position: relative;
+      display: grid;
+      min-height: 116px;
+      grid-template-columns: 44px 1fr;
+      grid-template-rows: auto auto;
+      align-items: center;
+      column-gap: 12px;
+      padding: 16px;
+      margin: 0;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      background: linear-gradient(145deg, #fff, #fafbff);
+      cursor: pointer;
+      transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+    .platform-card:hover { transform: translateY(-3px); border-color: #c9c6ff; box-shadow: 0 10px 24px rgba(46, 47, 105, .09); }
+    .platform-card:has(input:checked) { border-color: #8178f2; background: linear-gradient(145deg, #f3f2ff, #fff); box-shadow: 0 0 0 3px rgba(99, 91, 230, .1); }
+    .platform-card input { position: absolute; top: 14px; right: 14px; width: 18px; height: 18px; margin: 0; cursor: pointer; }
+    .platform-icon { display: grid; width: 44px; height: 44px; grid-row: span 2; place-items: center; border-radius: 13px; }
+    .platform-icon svg { width: 24px; height: 24px; }
+    .brand-youtube { background: #fff0f0; color: #ef3038; }
+    .brand-instagram { background: linear-gradient(145deg, #fff0d9, #ffe8f1 55%, #f0e9ff); color: #bd3b91; }
+    .brand-x { background: #101318; color: white; font-size: 21px; font-weight: 800; }
+    .brand-facebook { background: #eaf2ff; color: #1877f2; font-family: Arial, sans-serif; font-size: 28px; font-weight: 800; }
+    .platform-name { padding-right: 18px; font-size: 15px; font-weight: 800; }
+    .platform-hint { align-self: start; color: var(--muted); font-size: 12px; font-weight: 500; }
+    .connected-pill, .status { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: #edf9f2; color: #18794e; font-size: 12px; font-weight: 750; }
+    .connected-pill { position: absolute; left: 15px; bottom: 12px; padding: 0; background: transparent; font-size: 11px; }
+    .connected-pill::before { width: 7px; height: 7px; border-radius: 50%; background: #1ca66a; content: ""; }
+    .account-details { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 7px 14px; margin: 14px 0; font-size: 14px; }
+    .account-details dt { color: var(--muted); font-weight: 650; }
+    .account-details dd { min-width: 0; margin: 0; overflow-wrap: anywhere; }
+    .status { text-transform: capitalize; }
+    .status::before { width: 7px; height: 7px; border-radius: 50%; background: currentColor; content: ""; }
+    .status.pending { background: #f1f3f7; color: #667085; }
+    .status.uploading { background: #fff7df; color: #986700; animation: pulse 1.3s infinite; }
+    .status.succeeded { background: #eaf8ef; color: #18794e; }
+    .status.failed { background: #fff0f0; color: #b42332; }
+    @keyframes pulse { 50% { box-shadow: 0 0 0 4px rgba(245, 180, 34, .15); } }
+    .errorlist { margin: 7px 0; padding-left: 20px; color: #b42332; font-size: 13px; }
+    .error { color: #b42332; }
+    .helptext, small { display: inline-block; margin-top: 5px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .messages { display: grid; gap: 8px; max-width: 1040px; margin: 0 auto 16px; padding: 0; list-style: none; }
+    .messages li { padding: 12px 15px; border: 1px solid #d8e6ff; border-radius: 11px; background: #eef5ff; color: #294779; }
+    .messages li.success { border-color: #c8ecd6; background: #edfaf2; color: #18794e; }
+    .messages li.error { border-color: #f4d0d0; background: #fff2f1; color: #a51d2d; }
+    .empty-state { padding: 30px; border: 1px dashed #cfd5e4; border-radius: 14px; background: #fafbff; color: var(--muted); text-align: center; }
+    .setup-notice { padding: 13px 15px; border: 1px solid #f1dfab; border-radius: 11px; background: #fff9e9; color: #765813; }
+    @media (max-width: 640px) {
+      body { padding: 18px 12px 32px; }
+      .site-header { align-items: flex-start; flex-direction: column; margin-bottom: 18px; }
+      .main-nav { width: 100%; justify-content: space-around; }
+      .nav-link { gap: 5px; padding: 9px 8px; font-size: 12px; }
+      main { padding: 22px 17px; border-radius: 17px; }
+      .platform-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+      .platform-card { min-height: 108px; grid-template-columns: 38px 1fr; column-gap: 9px; padding: 12px; }
+      .platform-icon { width: 38px; height: 38px; border-radius: 11px; }
+      .connected-pill { left: 12px; bottom: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{% url 'publisher:upload' %}">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3h9A2.5 2.5 0 0 1 19 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 18.5v-13Z" stroke="currentColor" stroke-width="1.8"/><path d="m10 8 5 4-5 4V8Z" fill="currentColor"/></svg>
+      </span>
+      <span>Social Studio</span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a class="nav-link" href="{% url 'publisher:upload' %}">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        New post
+      </a>
+      <a class="nav-link" href="{% url 'publisher:history' %}">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4.5 4.5V9h4.5m3-1v4l2.8 1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        History
+      </a>
+      <a class="nav-link" href="{% url 'publisher:accounts' %}">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8.5 13.5 6 16a3 3 0 0 0 4.2 4.2l3.1-3.1a3 3 0 0 0 0-4.2M15.5 10.5 18 8a3 3 0 0 0-4.2-4.2l-3.1 3.1a3 3 0 0 0 0 4.2m-2.2 2.2 7-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        Accounts
+      </a>
+    </nav>
+  </header>
+  {% if messages %}<ul class="messages">{% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}</ul>{% endif %}
+  <main class="page-content">{% block content %}{% endblock %}</main>
+</body>
+</html>

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Publish content{% endblock %}
+{% block content %}
+<div class="eyebrow">
+  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.64 5.64l2.12 2.12m8.48 8.48 2.12 2.12m0-12.72-2.12 2.12m-8.48 8.48-2.12 2.12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/></svg>
+  Your social command center
+</div>
+<h1>One post. Everywhere.</h1>
+<p class="intro">Share your latest video or photo across your connected platforms in a few clicks. <a href="{% url 'publisher:accounts' %}">Manage connected accounts</a>.</p>
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {% for field in form %}
+    {% if field.name == "platforms" %}
+      <fieldset class="platform-selection">
+        <legend>{{ field.label }}</legend>
+        <p class="helptext">Choose one or more destinations. Your account needs to be connected first.</p>
+        <div class="platform-grid">
+          {% for choice in field %}
+            <label class="platform-card" for="{{ choice.id_for_label }}">
+              {{ choice.tag }}
+              {% if choice.data.value == "youtube" %}
+                <span class="platform-icon brand-youtube" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M22 7.1a2.8 2.8 0 0 0-2-2C18.2 4.6 12 4.6 12 4.6s-6.2 0-8 .5a2.8 2.8 0 0 0-2 2A29 29 0 0 0 1.5 12 29 29 0 0 0 2 16.9a2.8 2.8 0 0 0 2 2c1.8.5 8 .5 8 .5s6.2 0 8-.5a2.8 2.8 0 0 0 2-2 29 29 0 0 0 .5-4.9 29 29 0 0 0-.5-4.9Z" fill="currentColor"/><path d="m10 15.5 5.2-3.5L10 8.5v7Z" fill="white"/></svg></span>
+              {% elif choice.data.value == "instagram" %}
+                <span class="platform-icon brand-instagram" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="17" height="17" rx="5" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2"/><circle cx="17.7" cy="6.8" r="1.2" fill="currentColor"/></svg></span>
+              {% elif choice.data.value == "x" %}
+                <span class="platform-icon brand-x" aria-hidden="true">X</span>
+              {% else %}
+                <span class="platform-icon brand-facebook" aria-hidden="true">f</span>
+              {% endif %}
+              <span class="platform-name">{{ choice.choice_label }}</span>
+              {% if choice.data.value in connected_platforms %}
+                <span class="connected-pill">Connected</span>
+              {% else %}
+                <span class="platform-hint">Connect account first</span>
+              {% endif %}
+            </label>
+          {% endfor %}
+        </div>
+        {{ field.errors }}
+      </fieldset>
+    {% elif field.name == "media" %}
+      <div class="form-section">
+        <label for="{{ field.id_for_label }}">Media file</label>
+        {{ field }}
+        {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+        {{ field.errors }}
+      </div>
+    {% else %}
+      <div class="form-section">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+        {{ field.errors }}
+      </div>
+    {% endif %}
+  {% endfor %}
+  <button type="submit">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Queue publishing
+  </button>
+  <p class="helptext">Your uploads run in the background. You can follow each platform's status in History.</p>
+</form>
+{% endblock %}

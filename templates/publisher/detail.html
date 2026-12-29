@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Upload #{{ post.pk }}{% endblock %}
+{% block content %}
+<h1>Upload #{{ post.pk }}</h1>
+<p>{{ post.description }}</p>
+{% if post.media %}<p>File: {{ post.media.name|cut:"uploads/" }}</p>{% endif %}
+<p>Tags: {{ post.tags|join:", "|default:"none" }}</p>
+<h2>Platform status</h2>
+<ul>{% for publication in post.publications.all %}
+  <li><strong>{{ publication.get_platform_display }}</strong> —
+    <span class="status {{ publication.status }}">{{ publication.get_status_display }}</span>
+    {% if publication.published_url %} · <a href="{{ publication.published_url }}">View published post</a>{% endif %}
+    {% if publication.error_message %}<p class="error">{{ publication.error_message }}</p>{% endif %}
+  </li>
+{% endfor %}</ul>
+<p><a href="{% url 'publisher:history' %}">Back to history</a></p>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Publishing history{% endblock %}
+{% block content %}
+<h1>Publishing history</h1>
+{% for post in posts %}
+  <section class="card post">
+    <h2><a href="{% url 'publisher:detail' post.pk %}">Upload #{{ post.pk }}</a></h2>
+    <p>{{ post.description|truncatechars:180 }}</p>
+    <p><small>{{ post.created_at }} · Tags: {{ post.tags|join:", "|default:"none" }}</small></p>
+    <ul>{% for publication in post.publications.all %}
+      <li>{{ publication.get_platform_display }} — <span class="status {{ publication.status }}">{{ publication.get_status_display }}</span>
+        {% if publication.published_url %} · <a href="{{ publication.published_url }}">View post</a>{% endif %}
+        {% if publication.error_message %}<p class="error">{{ publication.error_message }}</p>{% endif %}
+      </li>
+    {% empty %}<li>No platform results.</li>{% endfor %}</ul>
+  </section>
+{% empty %}
+  <p>No uploads yet. <a href="{% url 'publisher:upload' %}">Publish your first post</a>.</p>
+{% endfor %}
+{% endblock %}
